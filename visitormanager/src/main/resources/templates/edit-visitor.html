@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Visitor</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            color: white;
+            text-align: center;
+        }
+
+        .form-header h1 {
+            font-size: 2em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .form-header h1::before {
+            content: "✏️";
+            font-size: 1.2em;
+        }
+
+        .form-header p {
+            margin-top: 10px;
+            opacity: 0.9;
+            font-size: 0.95em;
+        }
+
+        .form-body {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group label::before {
+            font-size: 1.2em;
+        }
+
+        .form-group:nth-child(1) label::before {
+            content: "👤";
+        }
+
+        .form-group:nth-child(2) label::before {
+            content: "🏢";
+        }
+
+        .form-group:nth-child(3) label::before {
+            content: "📱";
+        }
+
+        .form-group:nth-child(4) label::before {
+            content: "📝";
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: #f8f9fa;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-control:hover {
+            border-color: #667eea;
+            background: white;
+        }
+
+        .required-indicator {
+            color: #f5576c;
+            margin-left: 4px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 35px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 30px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-primary::before {
+            content: "💾";
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary::before {
+            content: "←";
+            font-size: 1.2em;
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 6px;
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                border-radius: 12px;
+            }
+
+            .form-header {
+                padding: 30px 20px;
+            }
+
+            .form-header h1 {
+                font-size: 1.6em;
+            }
+
+            .form-body {
+                padding: 25px 20px;
+            }
+
+            .form-group {
+                margin-bottom: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-header h1 {
+                font-size: 1.4em;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .form-header h1::before {
+                font-size: 2em;
+            }
+
+            .form-control {
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+
+            .btn {
+                padding: 12px 24px;
+                font-size: 14px;
+            }
+        }
+
+        /* Loading animation for submit button */
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Form validation styles */
+        .form-control:invalid:not(:placeholder-shown) {
+            border-color: #f5576c;
+        }
+
+        .form-control:valid:not(:placeholder-shown) {
+            border-color: #38ef7d;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="form-header">
+        <h1>Update Visitor Details</h1>
+        <p>Modify the information below to update visitor record</p>
+    </div>
+
+    <div class="form-body">
+        <form th:action="@{/visitors/save}" th:object="${visitor}" method="POST">
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="form-group">
+                <label>
+                    Visitor Name
+                    <span class="required-indicator">*</span>
+                </label>
+                <input type="text"
+                       th:field="*{visitorName}"
+                       class="form-control"
+                       placeholder="Enter visitor's full name"
+                       required>
+                <span class="input-hint">Full name as per ID proof</span>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    Apartment Number
+                    <span class="required-indicator">*</span>
+                </label>
+                <input type="text"
+                       th:field="*{apartmentNumber}"
+                       class="form-control"
+                       placeholder="e.g., A-101, B-205"
+                       required>
+                <span class="input-hint">Building and unit number</span>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel"
+                       th:field="*{phoneNumber}"
+                       class="form-control"
+                       placeholder="+91 98765 43210"
+                       pattern="[0-9+\-\s()]*">
+                <span class="input-hint">Optional: Contact number with country code</span>
+            </div>
+
+            <div class="form-group">
+                <label>Purpose of Visit</label>
+                <input type="text"
+                       th:field="*{purposeOfVisit}"
+                       class="form-control"
+                       placeholder="e.g., Personal visit, Delivery, Maintenance">
+                <span class="input-hint">Reason for visiting the apartment</span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Details</button>
+                <a th:href="@{/visitors}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

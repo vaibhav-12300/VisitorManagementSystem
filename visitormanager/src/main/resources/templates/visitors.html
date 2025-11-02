@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Management System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header h1::before {
+            content: "👥";
+            font-size: 1.2em;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .table-container {
+            padding: 40px;
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .table thead th {
+            padding: 20px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .table tbody tr {
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9ff;
+        }
+
+        .table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .table tbody td {
+            padding: 18px 16px;
+            font-size: 14px;
+            color: #444;
+        }
+
+        .table tbody td:first-child {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .btn-checkout {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 8px 20px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .btn-checkout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-update {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 8px 18px;
+            font-size: 13px;
+            margin-right: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-update:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 8px 18px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+        }
+
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .time-cell {
+            color: #666;
+            font-family: 'Courier New', monospace;
+            white-space: nowrap;
+        }
+
+        /* Mobile Card View */
+        .mobile-cards {
+            display: none;
+        }
+
+        .visitor-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .visitor-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .visitor-card .visitor-name {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .visitor-card .card-row {
+            display: flex;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .visitor-card .card-label {
+            font-weight: 600;
+            color: #666;
+            min-width: 120px;
+        }
+
+        .visitor-card .card-value {
+            color: #444;
+            flex: 1;
+        }
+
+        .visitor-card .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #f0f0f0;
+            flex-wrap: wrap;
+        }
+
+        .visitor-card .btn {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .table thead th,
+            .table tbody td {
+                padding: 14px 12px;
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                border-radius: 12px;
+            }
+
+            .header {
+                padding: 25px 20px;
+                text-align: center;
+                flex-direction: column;
+            }
+
+            .header h1 {
+                font-size: 1.6em;
+                justify-content: center;
+            }
+
+            .btn-primary {
+                width: 100%;
+                padding: 14px 30px;
+            }
+
+            .search-container {
+                padding: 15px 20px;
+            }
+
+            .search-input {
+                padding: 14px 45px 14px 18px;
+                font-size: 14px;
+            }
+
+            .table-container {
+                padding: 20px;
+            }
+
+            /* Hide table, show cards on mobile */
+            .table {
+                display: none;
+            }
+
+            .mobile-cards {
+                display: block;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.4em;
+            }
+
+            .header h1::before {
+                font-size: 1em;
+            }
+
+            .visitor-card {
+                padding: 15px;
+            }
+
+            .visitor-card .visitor-name {
+                font-size: 1.1em;
+            }
+
+            .visitor-card .card-label {
+                min-width: 100px;
+                font-size: 13px;
+            }
+
+            .visitor-card .card-value {
+                font-size: 13px;
+            }
+
+            .visitor-card .btn {
+                font-size: 12px;
+                padding: 10px 16px;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state::before {
+            content: "📋";
+            font-size: 4em;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        /* Search Styles */
+        .search-container {
+            padding: 20px 40px;
+            background: #f8f9ff;
+            border-bottom: 2px solid #e8ebf7;
+        }
+
+        .search-box {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 50px 16px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .search-clear:hover {
+            background: #764ba2;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .search-stats {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 14px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .no-results::before {
+            content: "🔍";
+            font-size: 3em;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .highlight-row {
+            animation: highlightFade 1.5s ease;
+        }
+
+        @keyframes highlightFade {
+            0%, 100% { background: transparent; }
+            50% { background: #fff9e6; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Visitor Management System</h1>
+        <a th:href="@{/visitors/new}" class="btn btn-primary">➕ Add New Visitor</a>
+    </div>
+
+    <div class="search-container">
+        <div class="search-box">
+            <input type="text"
+                   id="searchInput"
+                   class="search-input"
+                   placeholder="🔍 Search by visitor name, apartment, phone, or purpose..."
+                   onkeyup="filterVisitors()">
+            <button class="search-clear" onclick="clearSearch()" id="clearBtn" style="display: none;">✕</button>
+        </div>
+        <div class="search-stats" id="searchStats"></div>
+    </div>
+
+    <div class="table-container">
+        <!-- Desktop Table View -->
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Visitor Name</th>
+                <th>Apartment No.</th>
+                <th>Phone</th>
+                <th>Purpose</th>
+                <th>Check-In Time</th>
+                <th>Check-Out Time</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="visitor : ${listVisitors}">
+                <td th:text="${visitor.visitorName}"></td>
+                <td th:text="${visitor.apartmentNumber}"></td>
+                <td th:text="${visitor.phoneNumber}"></td>
+                <td th:text="${visitor.purposeOfVisit}"></td>
+                <td class="time-cell" th:text="${#temporals.format(visitor.checkInTime, 'dd-MM-yyyy HH:mm')}"></td>
+
+                <td th:if="${visitor.checkOutTime == null}">
+                    <a th:href="@{/visitors/checkout/{id}(id=${visitor.id})}" class="btn btn-checkout">✓ Check Out</a>
+                </td>
+                <td th:if="${visitor.checkOutTime != null}" class="time-cell" th:text="${#temporals.format(visitor.checkOutTime, 'dd-MM-yyyy HH:mm')}"></td>
+
+                <td>
+                    <div class="actions-cell">
+                        <a th:href="@{/visitors/edit/{id}(id=${visitor.id})}" class="btn btn-update">✎ Update</a>
+                        <a th:href="@{/visitors/delete/{id}(id=${visitor.id})}" class="btn btn-delete">🗑 Delete</a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- Mobile Card View -->
+        <div class="mobile-cards">
+            <div class="visitor-card" th:each="visitor : ${listVisitors}">
+                <div class="card-header">
+                    <div class="visitor-name" th:text="${visitor.visitorName}"></div>
+                </div>
+
+                <div class="card-row">
+                    <div class="card-label">🏢 Apartment:</div>
+                    <div class="card-value" th:text="${visitor.apartmentNumber}"></div>
+                </div>
+
+                <div class="card-row">
+                    <div class="card-label">📱 Phone:</div>
+                    <div class="card-value" th:text="${visitor.phoneNumber}"></div>
+                </div>
+
+                <div class="card-row">
+                    <div class="card-label">📝 Purpose:</div>
+                    <div class="card-value" th:text="${visitor.purposeOfVisit}"></div>
+                </div>
+
+                <div class="card-row">
+                    <div class="card-label">⏱ Check-In:</div>
+                    <div class="card-value time-cell" th:text="${#temporals.format(visitor.checkInTime, 'dd-MM-yyyy HH:mm')}"></div>
+                </div>
+
+                <div class="card-row" th:if="${visitor.checkOutTime != null}">
+                    <div class="card-label">⏰ Check-Out:</div>
+                    <div class="card-value time-cell" th:text="${#temporals.format(visitor.checkOutTime, 'dd-MM-yyyy HH:mm')}"></div>
+                </div>
+
+                <div class="card-actions">
+                    <a th:if="${visitor.checkOutTime == null}" th:href="@{/visitors/checkout/{id}(id=${visitor.id})}" class="btn btn-checkout">✓ Check Out</a>
+                    <a th:href="@{/visitors/edit/{id}(id=${visitor.id})}" class="btn btn-update">✎ Update</a>
+                    <a th:href="@{/visitors/delete/{id}(id=${visitor.id})}" class="btn btn-delete">🗑 Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterVisitors() {
+        const searchInput = document.getElementById('searchInput');
+        const filter = searchInput.value.toUpperCase();
+        const clearBtn = document.getElementById('clearBtn');
+        const searchStats = document.getElementById('searchStats');
+
+        // Show/hide clear button
+        clearBtn.style.display = filter ? 'flex' : 'none';
+
+        // Filter desktop table
+        const table = document.querySelector('.table tbody');
+        const rows = table ? table.getElementsByTagName('tr') : [];
+        let visibleCount = 0;
+
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            const cells = row.getElementsByTagName('td');
+            let found = false;
+
+            // Search in: name, apartment, phone, purpose (first 4 columns)
+            for (let j = 0; j < Math.min(4, cells.length); j++) {
+                const cellText = cells[j].textContent || cells[j].innerText;
+                if (cellText.toUpperCase().indexOf(filter) > -1) {
+                    found = true;
+                    break;
+                }
+            }
+
+            if (found) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        }
+
+        // Filter mobile cards
+        const cards = document.querySelectorAll('.visitor-card');
+        let visibleCardCount = 0;
+
+        cards.forEach(card => {
+            const text = card.textContent || card.innerText;
+            if (text.toUpperCase().indexOf(filter) > -1) {
+                card.style.display = '';
+                visibleCardCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        // Update search stats
+        const totalCount = rows.length || cards.length;
+        const displayCount = visibleCount || visibleCardCount;
+
+        if (filter) {
+            searchStats.textContent = `Showing ${displayCount} of ${totalCount} visitors`;
+            if (displayCount === 0) {
+                searchStats.textContent = 'No visitors found matching your search';
+                searchStats.style.color = '#f5576c';
+            } else {
+                searchStats.style.color = '#667eea';
+            }
+        } else {
+            searchStats.textContent = '';
+        }
+    }
+
+    function clearSearch() {
+        const searchInput = document.getElementById('searchInput');
+        searchInput.value = '';
+        filterVisitors();
+        searchInput.focus();
+    }
+
+    // Add enter key support
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>
